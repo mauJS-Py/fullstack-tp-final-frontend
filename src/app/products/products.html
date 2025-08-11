@@ -1,0 +1,344 @@
+<div class="container p-t-90">
+    @if (loading) {
+        <div class="width cargando">
+            <span>Cargando productos...</span>
+        </div>
+    }
+    @else {
+        <div class="row caja_titulos">
+            <div class="cajas_filtros caja_titulo_filtros max_767">
+                @if (!fav_link_on) {
+                    <h3 class="titulo_filtros">FILTRAR PRODUCTOS</h3>
+                }
+                @else {
+                    <h3 class="titulo_filtros">FILTRAR FAVORITOS</h3>
+                }
+            </div>
+            <div class="row caja_cards">
+                @if (!fav_link_on) {
+                    <h1 class="titulo_seccion" style="width: 100%;">Mesadas de mármol</h1>
+                }
+                @else {
+                    <h1 class="titulo_seccion" style="width: 100%;">Productos favoritos</h1>
+                }
+            </div>
+        </div>
+
+        <div class="row caja_productos_filtros">
+            <div [class]="collapsed_filters ? 'caja_titulo_filtros_max_767 min_768' : 'caja_titulo_filtros_max_767 caja_titulo_filtros_max_767_sin_colapsar min_768'" (click)="filtersCollapsed()">
+                <div>
+                    <span style="padding: 0 6px;">
+                        &nbsp;
+                    </span>
+                </div>
+                <div>
+                    @if (!fav_link_on) {
+                        <span>Filtrar productos <i class="bi bi-funnel" style="margin-left: 10px;"></i></span>
+                    }
+                    @else {
+                        <span>Filtrar favoritos <i class="bi bi-funnel" style="margin-left: 10px;"></i></span>
+                    }
+                </div>
+                
+                <div>
+                    <span style="padding-left: 10px; padding-right: 4px;">
+                        @if (collapsed_filters) {
+                            <i class="bi bi-plus-lg"></i>
+                        }
+                        @else {
+                            <i class="bi bi-dash-lg"></i>
+                        }
+                    </span>
+                </div>
+            </div>
+
+            <div [class]="!collapsed_filters ? 'cajas_filtros' : 'cajas_filtros colapsar_filtros'">
+                <div class="ancho_filtros">
+                    <form class="row formulario_filtros" #filterForm="ngForm" (change)="filtrarProductos(filterForm)" (keyup)="filtrarProductos(filterForm)">
+                        <div class="caja_filtros">
+                            <label class="label_filtro" for="measures">Medidas</label>
+                            <select
+                                id='measures'
+                                class='input_filtros sin_mt_min_768'
+                                type="text"
+                                required
+                                minlength="8"
+                                maxlength="14"
+                                name='measures'
+                                [(ngModel)]="form_state_filter.medidas"
+                                #measures="ngModel"
+                            >   
+                                <option value="" class="opcion_todos" disabled selected hidden> Medida </option>
+                                @for (measures of all_measures; track $index) {
+                                    <option class="opciones_filtros" value="{{ measures }}"> {{ measures }} cm</option>
+                                }
+                                <option value="" class="opcion_todos"> Todas las medidas </option>
+                            </select>
+                        </div>
+
+                        <div class="caja_filtros">
+                            <label class="label_filtro" for="color">Color</label>
+                            <select
+                                id='color'
+                                class='input_filtros'
+                                type="text"
+                                required
+                                minlength="8"
+                                maxlength="16"
+                                name='color'
+                                [(ngModel)]="form_state_filter.color"
+                                #color="ngModel"
+                            >
+                                <option value="" class="opcion_todos" disabled selected hidden> Color </option>
+                                @for (color of all_colors; track $index) {
+                                    <option class="opciones_filtros" value="{{ color }}"> {{ color }} </option>
+                                }
+                                <option value="" class="opcion_todos"> Todos los colores </option>
+                            </select>
+                        </div>
+
+                        <div class="caja_filtros">
+                            <label class="label_filtro" for="origin">Origen</label>
+                            <select
+                                id='origin'
+                                class='input_filtros'
+                                type="text"
+                                required
+                                minlength="8"
+                                maxlength="16"
+                                name='origin'
+                                [(ngModel)]="form_state_filter.origen"
+                                #origin="ngModel"
+                            >
+                                <option value="" class="opcion_todos" disabled selected hidden> Origen </option>
+                                @for (origin of all_origins; track $index) {
+                                    <option class="opciones_filtros" value="{{ origin }}"> {{ origin }} </option>
+                                }
+                                <option value="" class="opcion_todos"> Todos los orígenes </option>
+                            </select>
+                        </div>
+                        <div class="caja_filtros">
+                            <label class="label_filtro" for="discount">Oferta</label>
+                            <select
+                                id='discount'
+                                class='input_filtros'
+                                type="text"
+                                required
+                                minlength="1"
+                                maxlength="2"
+                                name='discount'
+                                [(ngModel)]="form_state_filter.descuento"
+                                #discount="ngModel"
+                            >
+                                <option value="0" class="opcion_todos" disabled selected hidden> Oferta </option>
+                                @for (discount of all_discounts; track $index) {
+                                    <option class="opciones_filtros" value="{{ discount }}"> -{{ discount }}% </option>
+                                }
+                                <option value="0" class="opcion_todos"> Todas las ofertas </option>
+                            </select>
+                        </div>
+                        <div class="caja_filtros">
+                            <label class="label_filtro" for="installments">Cantidad de cuotas</label>
+                            <select
+                                id='installments'
+                                class='input_filtros'
+                                type="text"
+                                required
+                                minlength="1"
+                                maxlength="2"
+                                name='installments'
+                                [(ngModel)]="form_state_filter.cuotas"
+                                #installments="ngModel"
+                            >
+                                <option value="0" class="opcion_todos" disabled selected hidden> Cuotas </option>
+                                @for (installments of all_installments; track $index) {
+                                    <option class="opciones_filtros" value="{{ installments }}"> {{ installments }} cuotas</option>
+                                }
+                                <option value="0" class="opcion_todos"> Cuotas flexibles </option>
+                            </select>
+                        </div>
+
+                        <div class="caja_filtros_switch_slider">
+                            <div class="input_filtros_swiper_slider">
+                                @if (filtroSinInteres) {
+                                <label class="label_switch_slider" for="surcharge_percentage">Sin interés</label>
+                                <label class="switch">
+                                    <input type="checkbox"
+                                            id="surcharge_percentage"
+                                            class="switch_input"
+                                            required
+                                            name="surcharge_percentage"
+                                            value="true"
+                                            [(ngModel)]="form_state_filter.sin_interes"
+                                            #surcharge_percentage="ngModel"
+                                    >
+                                <span class="slider"></span>
+                                </label>
+                                }
+                            </div>
+                        </div>
+                        <div class="caja_filtros_switch_slider">
+                            <div class="input_filtros_swiper_slider">
+                                @if (dollarsFilter) {
+                                <label class="label_switch_slider" for="us_dollars">Sólo en USD</label>
+                                <label class="switch">
+                                    <input type="checkbox"
+                                            id="us_dollars"
+                                            class="switch_input"
+                                            required
+                                            name="us_dollars"
+                                            value="true"
+                                            [(ngModel)]="form_state_filter.dolares"
+                                            #us_dollars="ngModel"
+                                    >
+                                <span class="slider"></span>
+                                </label>
+                                }
+                            </div>
+                        </div>
+                        <div class="caja_filtros">
+                            <label class="label_filtro" for="free_shipping_day">Día de entrega</label>
+                            <select
+                                id='free_shipping_day'
+                                class='input_filtros'
+                                type="text"
+                                required
+                                minlength="5"
+                                maxlength="10"
+                                name='free_shipping_day'
+                                [(ngModel)]="form_state_filter.dia_de_entrega"
+                                #free_shipping_day="ngModel"
+                            >
+                                <option value="" class="opcion_todos" disabled selected hidden> Entrega </option>
+                                @for (free_shipping_day of all_free_shipping_days; track $index) {
+                                    <option class="opciones_filtros" value="{{ free_shipping_day }}">Llega el {{ free_shipping_day }} </option>
+                                }
+                                <option value="" class="opcion_todos"> Llega cualquier día </option>
+                            </select>
+                        </div>
+                        <div class="caja_filtros_precios">
+                            <div class="caja_precio">
+                                <label class="opciones_filtros_precios" for="min_price" hidden>Precio mín</label>
+                                <input
+                                    id='min_price'
+                                    class='input_filtros_precios sin_mb_max_575'
+                                    type="text"
+                                    minlength="1"
+                                    maxlength="8"
+                                    pattern="^[0-9]{1,8}$"
+                                    name='min_price'
+                                    placeholder="Precio mín"
+                                    [(ngModel)]="form_state_filter.precio_min"
+                                    #min_price="ngModel"
+                                    (input)="permitirValidaciones()"
+                                    (keyup)="checkCorrectRelationshipPrices()"
+                                >
+                            </div>
+                            <div class="caja_precio">
+                                <label class="opciones_filtros_precios" for="max_price" hidden>Precio máx</label>
+                                <input
+                                    id='max_price'
+                                    class='input_filtros_precios sin_mt_max_575'
+                                    type="text"
+                                    minlength="1"
+                                    maxlength="8"
+                                    pattern="^[0-9]{1,8}$"
+                                    name='max_price'
+                                    placeholder="Precio máx"
+                                    [(ngModel)]="form_state_filter.precio_max"
+                                    #max_price="ngModel"
+                                    (input)="permitirValidaciones()"
+                                    (keyup)="checkCorrectRelationshipPrices()"
+                                >
+                            </div>
+                        </div>
+
+                        @if (!borrar_validaciones) {
+                            @if (((min_price.dirty || min_price.touched) && (min_price.invalid)) || ((max_price.dirty || max_price.touched) && (max_price.invalid))) {
+                                <div class="caja_filtros_precios">
+                                    <span class="mensaje_validacion_precio">
+                                        Sólo números enteros
+                                    </span>
+                                </div>
+                            }
+                            @if ((((min_price.dirty || min_price.touched) && !correct_relationship_prices)) || (((max_price.dirty || max_price.touched) && !correct_relationship_prices))) {
+                                <div class="caja_filtros_precios">
+                                    <span class="mensaje_validacion_precio">
+                                        El mínimo debe ser inferior al máximo
+                                    </span>
+                                </div>
+                            }
+                        }
+                        <button type="button" class="boton_reiniciar_filtros" (click)="resetSearchFilterFields()" (click)="borrarValidaciones()"><i class="bi bi-arrow-clockwise"></i> Restablecer filtros</button>
+                    </form>
+                </div>
+            </div>
+
+
+            <div class="row caja_cards">
+                @if (products_found) {
+                    @for(product of filtered_products; track product._id) {
+                        <div class="card card_producto">
+                            <div class="caja_img">
+                                <img [src]="product.img" class="image" alt={{product.color}}>
+                                @if (product.surcharge_percentage === 0) {
+                                    <div class="sin_interes">
+                                        <app-interest-free />
+                                    </div>
+                                }
+                                <div class="icono_favoritos" >
+                                    <span (click)="globalFav.favoritosOnOff(product._id)" (click)="filtrarProductos(filterForm)">
+                                        @if (!globalFav.getFavState(product._id)) {
+                                            <i class="bi bi-heart-fill"></i>
+                                        }
+                                        @else {
+                                            <i class="bi bi-heart-fill icono_favoritos_on"></i>
+                                        }
+                                    </span>
+                                </div>
+                            </div>
+                            @if (product.discount > 0) {
+                                <div class="caja_oferta">
+                                    <app-show-discount [oferta]="product.discount" />
+                                </div>
+                            }
+                            <div class="card_body">
+                                <div class="precio">
+                                    <h3 class="titulo_card">{{ product.measures }}cm {{ product.color }}</h3>
+                                    <app-price [precio]="product.price" [oferta]="product.discount" [cuotas]="product.installments" [porcentaje_recargo_cuotas]="product.surcharge_percentage" [dolares]="product.us_dollars"/>
+                                </div>
+                                <div class="caja_boton_detalles">
+                                    <a routerLink="/product_details/{{ product._id }}" class="botonlink_detalles">Ver detalles</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                @else {
+                    @if (fav_link_on && globalFav.emptyFavList()) {
+                        <div class="caja_sin_resultados">
+                            <span class="texto_sin_resultados">
+                                SIN RESULTADOS            
+                            </span>
+                            <span class="texto_sin_resultados_reintentar">
+                                <a routerLink="/" class="texto_sin_resultados_reintentar texto_sin_resultados_agregar_fav">¡Comenzá a agregar productos <i class="bi bi-heart-fill texto_sin_resultados_icono"></i>!</a>
+                            </span>
+                        </div>
+                    }
+                    @else {
+                        <div class="caja_sin_resultados">
+                            <span class="texto_sin_resultados">
+                                SIN RESULTADOS
+                                
+                            </span>
+                            <span class="texto_sin_resultados_reintentar">
+                                Por favor, intentalo con otros filtros
+                            </span>
+                        </div>
+                    }
+                }
+
+            </div>
+        </div>
+    }
+</div>
